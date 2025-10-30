@@ -1,0 +1,219 @@
+<%- include('partials/header') %>
+
+<!-- Hero Section -->
+<div class="row mb-5">
+    <div class="col-12 text-center">
+        <div class="card">
+            <div class="card-body py-5">
+                <h1 class="display-4 text-white mb-4">
+                    <i class="fas fa-code text-primary"></i> Welcome to AuraNest Code Share
+                </h1>
+                <p class="lead text-white-50 mb-4">
+                    Discover, share, and learn from the best code snippets in our community. 
+                    Join thousands of developers sharing their knowledge.
+                </p>
+                <div class="d-flex justify-content-center gap-3">
+                    <% if (typeof user !== 'undefined' && user) { %>
+                        <a href="/share" class="btn btn-auranest btn-lg">
+                            <i class="fas fa-plus"></i> Kod Paylaş
+                        </a>
+                        <a href="/codes" class="btn btn-outline-light btn-lg">
+                            <i class="fas fa-search"></i> Kodları Görüntüle
+                        </a>
+                    <% } else { %>
+                        <a href="/login" class="btn btn-auranest btn-lg">
+                            <i class="fab fa-discord"></i> Başla
+                        </a>
+                        <a href="/login?redirect=/codes" class="btn btn-outline-light btn-lg">
+                            <i class="fas fa-eye"></i> Kodları Görüntüle
+                        </a>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Stats Section -->
+<div class="row mb-5">
+    <div class="col-md-3 mb-3">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <i class="fas fa-code fa-3x text-primary mb-3"></i>
+                <h3 class="text-white">1000+</h3>
+                <p class="text-white-50 mb-0">Code Snippets</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <i class="fas fa-users fa-3x text-success mb-3"></i>
+                <h3 class="text-white">500+</h3>
+                <p class="text-white-50 mb-0">Active Users</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <i class="fas fa-language fa-3x text-warning mb-3"></i>
+                <h3 class="text-white">25+</h3>
+                <p class="text-white-50 mb-0">Languages</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <i class="fas fa-heart fa-3x text-danger mb-3"></i>
+                <h3 class="text-white">5000+</h3>
+                <p class="text-white-50 mb-0">Likes</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Team Section -->
+<div class="row mb-5">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="text-white mb-0">
+                    <i class="fas fa-crown text-warning"></i> Our Team
+                </h3>
+            </div>
+            <div class="card-body">
+                <!-- Owners -->
+                <% if (owners && owners.size > 0) { %>
+                    <div class="mb-4">
+                        <h5 class="text-warning mb-3">
+                            <i class="fas fa-crown"></i> Server Owners
+                        </h5>
+                        <div class="row">
+                            <% owners.forEach(owner => { %>
+                                <div class="col-md-3 mb-3">
+                                    <div class="d-flex align-items-center">
+                                        <img src="https://cdn.discordapp.com/avatars/<%= owner.user.id %>/<%= owner.user.avatar %>.png" 
+                                             alt="<%= owner.user.username %>" 
+                                             class="rounded-circle me-3" 
+                                             style="width: 50px; height: 50px;">
+                                        <div>
+                                            <h6 class="text-white mb-0"><%= owner.user.username %></h6>
+                                            <small class="text-muted">Owner</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            <% }) %>
+                        </div>
+                    </div>
+                <% } %>
+
+                <!-- Admins -->
+                <% if (admins && admins.size > 0) { %>
+                    <div class="mb-4">
+                        <h5 class="text-danger mb-3">
+                            <i class="fas fa-shield-alt"></i> Administrators
+                        </h5>
+                        <div class="row">
+                            <% admins.forEach(admin => { %>
+                                <div class="col-md-3 mb-3">
+                                    <div class="d-flex align-items-center">
+                                        <img src="https://cdn.discordapp.com/avatars/<%= admin.user.id %>/<%= admin.user.avatar %>.png" 
+                                             alt="<%= admin.user.username %>" 
+                                             class="rounded-circle me-3" 
+                                             style="width: 50px; height: 50px;">
+                                        <div>
+                                            <h6 class="text-white mb-0"><%= admin.user.username %></h6>
+                                            <small class="text-muted">Admin</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            <% }) %>
+                        </div>
+                    </div>
+                <% } %>
+
+                <!-- Code Sharers -->
+                <% if (codeSharers && codeSharers.size > 0) { %>
+                    <div>
+                        <h5 class="text-primary mb-3">
+                            <i class="fas fa-code"></i> Code Contributors
+                        </h5>
+                        <div class="row">
+                            <% codeSharers.forEach(sharer => { %>
+                                <div class="col-md-3 mb-3">
+                                    <div class="d-flex align-items-center">
+                                        <img src="https://cdn.discordapp.com/avatars/<%= sharer.user.id %>/<%= sharer.user.avatar %>.png" 
+                                             alt="<%= sharer.user.username %>" 
+                                             class="rounded-circle me-3" 
+                                             style="width: 50px; height: 50px;">
+                                        <div>
+                                            <h6 class="text-white mb-0"><%= sharer.user.username %></h6>
+                                            <small class="text-muted">Contributor</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            <% }) %>
+                        </div>
+                    </div>
+                <% } %>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Features Section -->
+<div class="row mb-5">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="text-white mb-0">
+                    <i class="fas fa-star text-warning"></i> Why Choose AuraNest?
+                </h3>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4 mb-4">
+                        <div class="text-center">
+                            <i class="fas fa-shield-alt fa-3x text-success mb-3"></i>
+                            <h5 class="text-white">Secure & Reliable</h5>
+                            <p class="text-white-50">Your code is safe with us. We use industry-standard security practices.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-4">
+                        <div class="text-center">
+                            <i class="fas fa-users fa-3x text-primary mb-3"></i>
+                            <h5 class="text-white">Community Driven</h5>
+                            <p class="text-white-50">Join a vibrant community of developers sharing knowledge and helping each other.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-4">
+                        <div class="text-center">
+                            <i class="fas fa-rocket fa-3x text-warning mb-3"></i>
+                            <h5 class="text-white">Fast & Efficient</h5>
+                            <p class="text-white-50">Quick search, instant sharing, and seamless integration with Discord.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Call to Action -->
+<div class="row">
+    <div class="col-12 text-center">
+        <div class="card">
+            <div class="card-body py-5">
+                <h3 class="text-white mb-4">Ready to Start Sharing?</h3>
+                <p class="text-white-50 mb-4">Join our Discord community and start sharing your code today!</p>
+                <a href="/discord" class="btn btn-auranest btn-lg">
+                    <i class="fab fa-discord"></i> Join Discord
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('partials/footer') %> 

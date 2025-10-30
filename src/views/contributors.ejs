@@ -1,0 +1,185 @@
+<%- include('partials/header') %>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card mb-4">
+            <div class="card-header text-center">
+                <h2 class="mb-0">
+                    <i class="fas fa-users"></i> Proje Yardımcıları
+                </h2>
+                <p class="text-muted mb-0">Bu projeye katkıda bulunan değerli üyelerimiz</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Contributors Grid -->
+<div class="row">
+    <% contributors.forEach(contributor => { %>
+        <div class="col-md-4 col-lg-3 mb-4">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <div class="position-relative mb-3">
+                        <img src="https://cdn.discordapp.com/avatars/<%= contributor.discordId %>/<%= contributor.avatar %>.png" 
+                             class="rounded-circle" style="width: 80px; height: 80px;">
+                        <% if (contributor.isActive) { %>
+                            <div class="position-absolute top-0 end-0">
+                                <span class="badge bg-success">
+                                    <i class="fas fa-circle"></i> Aktif
+                                </span>
+                            </div>
+                        <% } %>
+                    </div>
+                    
+                    <h5 class="text-white mb-1">
+                        <a href="/profile/<%= contributor.discordId %>" class="text-decoration-none text-white">
+                            <%= contributor.username %>
+                        </a>
+                    </h5>
+                    
+                    <% if (contributor.discriminator && contributor.discriminator !== '0') { %>
+                        <p class="text-muted mb-2">#<%= contributor.discriminator %></p>
+                    <% } %>
+                    
+                    <div class="mb-3">
+                        <span class="badge bg-primary fs-6">
+                            <i class="fas fa-star"></i> <%= contributor.role %>
+                        </span>
+                    </div>
+                    
+                    <p class="text-muted small mb-3">
+                        <%= contributor.contribution %>
+                    </p>
+                    
+                    <div class="d-flex justify-content-center gap-2">
+                        <a href="/profile/<%= contributor.discordId %>" class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-user"></i> Profil
+                        </a>
+                        <% if (contributor.githubUsername) { %>
+                            <a href="https://github.com/<%= contributor.githubUsername %>" 
+                               target="_blank" class="btn btn-outline-dark btn-sm">
+                                <i class="fab fa-github"></i> GitHub
+                            </a>
+                        <% } %>
+                    </div>
+                </div>
+                
+                <div class="card-footer text-muted">
+                    <small>
+                        <i class="fas fa-calendar"></i> 
+                        <%= new Date(contributor.joinedAt).toLocaleDateString() %>
+                    </small>
+                </div>
+            </div>
+        </div>
+    <% }); %>
+</div>
+
+<!-- Add Contributor Section (Admin Only) -->
+<% if (typeof user !== 'undefined' && user && (user.isAdmin || user.isOwner)) { %>
+    <div class="row mt-5">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">
+                        <i class="fas fa-plus"></i> Yeni Yardımcı Ekle
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <form id="addContributorForm">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label for="discordId" class="form-label">Discord ID *</label>
+                                    <input type="text" class="form-control" id="discordId" name="discordId" 
+                                           placeholder="Kullanıcının Discord ID'sini girin" required>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label for="role" class="form-label">Rol *</label>
+                                    <select class="form-select" id="role" name="role" required>
+                                        <option value="">Rol seçin</option>
+                                        <option value="Developer">Developer</option>
+                                        <option value="Designer">Designer</option>
+                                        <option value="Tester">Tester</option>
+                                        <option value="Documentation">Documentation</option>
+                                        <option value="Bug Fixer">Bug Fixer</option>
+                                        <option value="Feature Contributor">Feature Contributor</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label for="githubUsername" class="form-label">GitHub Kullanıcı Adı</label>
+                                    <input type="text" class="form-control" id="githubUsername" name="githubUsername" 
+                                           placeholder="Opsiyonel">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="contribution" class="form-label">Katkı Açıklaması *</label>
+                            <textarea class="form-control" id="contribution" name="contribution" rows="3" 
+                                      placeholder="Bu kişinin projeye nasıl katkıda bulunduğunu açıklayın..." required></textarea>
+                        </div>
+                        
+                        <div class="d-flex justify-content-end">
+                            <button type="submit" class="btn btn-auranest">
+                                <i class="fas fa-plus"></i> Yardımcı Ekle
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+<% } %>
+
+<script>
+// Add contributor form
+document.getElementById('addContributorForm')?.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const submitBtn = this.querySelector('button[type="submit"]');
+    const originalText = submitBtn.innerHTML;
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Ekleniyor...';
+    submitBtn.disabled = true;
+    
+    const formData = new FormData(this);
+    const data = {
+        discordId: formData.get('discordId'),
+        role: formData.get('role'),
+        githubUsername: formData.get('githubUsername'),
+        contribution: formData.get('contribution')
+    };
+    
+    try {
+        const response = await fetch('/contributors/add', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(data)
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            alert('Yardımcı başarıyla eklendi!');
+            location.reload();
+        } else {
+            throw new Error(result.error || 'Yardımcı eklenirken hata oluştu');
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        alert('Hata: ' + error.message);
+    } finally {
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
+    }
+});
+</script>
+
+<%- include('partials/footer') %> 

@@ -1,0 +1,419 @@
+<%- include('partials/header') %>
+
+<!-- Header Section -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body text-center">
+                <h1 class="text-white mb-3">
+                    <i class="fas fa-plus text-success"></i> Share Your Code
+                </h1>
+                <p class="text-white-50 mb-0">Share your knowledge with the AuraNest community</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Code Sharing Form -->
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="text-white mb-0">
+                    <i class="fas fa-edit"></i> Code Information
+                </h3>
+            </div>
+            <div class="card-body">
+                <!-- Messages -->
+                <div id="successMessage" class="alert alert-success" style="display: none;"></div>
+                <div id="errorMessage" class="alert alert-danger" style="display: none;"></div>
+                
+                <form id="codeShareForm" method="POST" action="/share">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="mb-3">
+                                <label for="codeTitle" class="form-label">Title *</label>
+                                <input type="text" class="form-control" id="codeTitle" name="title" 
+                                       placeholder="Enter a descriptive title for your code" 
+                                       maxlength="100" required>
+                                <div class="form-text text-white-50">
+                                    <span id="titleCharCount">0</span>/100 characters
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="codeLanguage" class="form-label">Programming Language *</label>
+                                <select class="form-select" id="codeLanguage" name="language" required>
+                                    <option value="">Select Language</option>
+                                    <option value="javascript">JavaScript</option>
+                                    <option value="typescript">TypeScript</option>
+                                    <option value="python">Python</option>
+                                    <option value="java">Java</option>
+                                    <option value="cpp">C++</option>
+                                    <option value="csharp">C#</option>
+                                    <option value="php">PHP</option>
+                                    <option value="ruby">Ruby</option>
+                                    <option value="go">Go</option>
+                                    <option value="rust">Rust</option>
+                                    <option value="swift">Swift</option>
+                                    <option value="kotlin">Kotlin</option>
+                                    <option value="html">HTML</option>
+                                    <option value="css">CSS</option>
+                                    <option value="scss">SCSS/Sass</option>
+                                    <option value="sql">SQL</option>
+                                    <option value="bash">Bash</option>
+                                    <option value="powershell">PowerShell</option>
+                                    <option value="yaml">YAML</option>
+                                    <option value="json">JSON</option>
+                                    <option value="xml">XML</option>
+                                    <option value="markdown">Markdown</option>
+                                    <option value="dockerfile">Dockerfile</option>
+                                    <option value="shell">Shell Script</option>
+                                    <option value="text">Plain Text</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="codeCategory" class="form-label">Category *</label>
+                                <select class="form-select" id="codeCategory" name="category" required>
+                                    <option value="">Select Category</option>
+                                    <option value="discord-bot">Discord Bot</option>
+                                    <option value="discord-bot-commands">Discord Bot Commands</option>
+                                    <option value="discord-bot-events">Discord Bot Events</option>
+                                    <option value="discord-bot-embeds">Discord Bot Embeds</option>
+                                    <option value="discord-bot-buttons">Discord Bot Buttons</option>
+                                    <option value="discord-bot-modals">Discord Bot Modals</option>
+                                    <option value="discord-bot-slash-commands">Discord Bot Slash Commands</option>
+                                    <option value="discord-bot-database">Discord Bot Database</option>
+                                    <option value="discord-bot-api">Discord Bot API Integration</option>
+                                    <option value="discord-bot-utilities">Discord Bot Utilities</option>
+                                    <option value="discord-bot-tutorials">Discord Bot Tutorials</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="codeTags" class="form-label">Tags (Optional)</label>
+                                <input type="text" class="form-control" id="codeTags" name="tags" 
+                                       placeholder="Enter tags separated by commas">
+                                <div class="form-text text-white-50">
+                                    Example: react, hooks, state-management
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="codeDescription" class="form-label">Description</label>
+                        <textarea class="form-control" id="codeDescription" name="description" rows="3" 
+                                  placeholder="Describe what your code does, how to use it, or any important notes" 
+                                  maxlength="500"></textarea>
+                        <div class="form-text text-white-50">
+                            <span id="descCharCount">0</span>/500 characters
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="codeContent" class="form-label">Code *</label>
+                        <div class="position-relative">
+                            <textarea class="form-control" id="codeContent" name="code" rows="15" 
+                                      placeholder="Paste your code here..." 
+                                      maxlength="10000" required 
+                                      style="font-family: 'Fira Code', 'Consolas', 'Monaco', monospace; font-size: 14px;"></textarea>
+                            <div class="position-absolute top-0 end-0 p-2">
+                                <button type="button" class="btn btn-sm btn-outline-light" id="formatCodeBtn" 
+                                        title="Format Code">
+                                    <i class="fas fa-magic"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="form-text text-white-50">
+                            <span id="codeCharCount">0</span>/10,000 characters
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="codePublic" name="isPublic" checked>
+                            <label class="form-check-label text-white" for="codePublic">
+                                Make this code public
+                            </label>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-outline-light" id="previewBtn">
+                                <i class="fas fa-eye"></i> Preview
+                            </button>
+                            <button type="submit" class="btn btn-auranest">
+                                <i class="fas fa-share"></i> Share Code
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Preview Modal -->
+<div class="modal fade" id="previewModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content bg-dark">
+            <div class="modal-header border-secondary">
+                <h5 class="modal-title text-white">
+                    <i class="fas fa-eye"></i> Code Preview
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="previewContent"></div>
+            </div>
+            <div class="modal-footer border-secondary">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const titleInput = document.getElementById('codeTitle');
+    const descriptionInput = document.getElementById('codeDescription');
+    const codeInput = document.getElementById('codeContent');
+    const titleCharCount = document.getElementById('titleCharCount');
+    const descCharCount = document.getElementById('descCharCount');
+    const codeCharCount = document.getElementById('codeCharCount');
+    const formatCodeBtn = document.getElementById('formatCodeBtn');
+    const previewBtn = document.getElementById('previewBtn');
+    const previewModal = new bootstrap.Modal(document.getElementById('previewModal'));
+    const previewContent = document.getElementById('previewContent');
+    
+    // Character count updates
+    titleInput.addEventListener('input', function() {
+        titleCharCount.textContent = this.value.length;
+    });
+    
+    descriptionInput.addEventListener('input', function() {
+        descCharCount.textContent = this.value.length;
+    });
+    
+    codeInput.addEventListener('input', function() {
+        codeCharCount.textContent = this.value.length;
+    });
+    
+    // Format code button
+    formatCodeBtn.addEventListener('click', function() {
+        const code = codeInput.value;
+        if (code.trim()) {
+            // Basic code formatting
+            let formattedCode = code
+                .replace(/\t/g, '    ') // Replace tabs with spaces
+                .replace(/\s+$/gm, '') // Remove trailing whitespace
+                .trim();
+            
+            codeInput.value = formattedCode;
+            codeCharCount.textContent = formattedCode.length;
+            
+            // Show success message
+            showSuccess('Code formatted successfully!');
+        }
+    });
+    
+    // Preview button
+    previewBtn.addEventListener('click', function() {
+        const title = titleInput.value || 'Untitled Code';
+        const description = descriptionInput.value || 'No description provided';
+        const language = document.getElementById('codeLanguage').value || 'text';
+        const category = document.getElementById('codeCategory').value || 'general';
+        const code = codeInput.value || '// No code provided';
+        
+        const previewHTML = `
+            <div class="card bg-dark border-secondary">
+                <div class="card-header border-secondary">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="text-white mb-0">${title}</h4>
+                        <div class="d-flex gap-2">
+                            <span class="badge bg-primary">${language}</span>
+                            <span class="badge bg-secondary">${category}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    ${description ? `<p class="text-white-50 mb-3">${description}</p>` : ''}
+                    <div class="code-block">
+                        <pre><code class="language-${language}">${escapeHtml(code)}</code></pre>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        previewContent.innerHTML = previewHTML;
+        
+        // Highlight code if Prism.js is available
+        if (typeof Prism !== 'undefined') {
+            Prism.highlightAll();
+        }
+        
+        previewModal.show();
+    });
+    
+    // Escape HTML for preview
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+    
+    // Form validation
+    const form = document.getElementById('codeShareForm');
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        if (!validateForm()) {
+            return;
+        }
+        
+        // Submit form
+        submitForm();
+    });
+    
+    function validateForm() {
+        const title = titleInput.value.trim();
+        const code = codeInput.value.trim();
+        
+        if (!title) {
+            showError('Please enter a title for your code');
+            titleInput.focus();
+            return false;
+        }
+        
+        if (!code) {
+            showError('Please enter your code');
+            codeInput.focus();
+            return false;
+        }
+        
+        if (title.length > 100) {
+            showError('Title must be less than 100 characters');
+            titleInput.focus();
+            return false;
+        }
+        
+        if (code.length > 10000) {
+            showError('Code must be less than 10,000 characters');
+            codeInput.focus();
+            return false;
+        }
+        
+        return true;
+    }
+    
+    function submitForm() {
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+        
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sharing...';
+        submitBtn.disabled = true;
+        
+        const formData = new FormData(form);
+        const data = {
+            title: formData.get('title'),
+            description: formData.get('description'),
+            code: formData.get('code'),
+            language: formData.get('language'),
+            category: formData.get('category'),
+            tags: formData.get('tags') ? formData.get('tags').split(',').map(tag => tag.trim()).filter(tag => tag) : [],
+            isPublic: formData.get('isPublic') === 'on'
+        };
+        
+        fetch('/share', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(data)
+        })
+        .then(response => response.json())
+        .then(result => {
+            if (result.success) {
+                showSuccess('Code shared successfully! Redirecting...');
+                setTimeout(() => {
+                    window.location.href = `/code/${result.codeId}`;
+                }, 1500);
+            } else {
+                showError(result.error || 'Failed to share code');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showError('An error occurred while sharing the code');
+        })
+        .finally(() => {
+            submitBtn.innerHTML = originalText;
+            submitBtn.disabled = false;
+        });
+    }
+    
+    // Auto-save draft (every 30 seconds)
+    let autoSaveTimer;
+    function startAutoSave() {
+        autoSaveTimer = setInterval(() => {
+            const draft = {
+                title: titleInput.value,
+                description: descriptionInput.value,
+                code: codeInput.value,
+                language: document.getElementById('codeLanguage').value,
+                category: document.getElementById('codeCategory').value,
+                tags: document.getElementById('codeTags').value,
+                timestamp: Date.now()
+            };
+            
+            localStorage.setItem('auranest_code_draft', JSON.stringify(draft));
+        }, 30000);
+    }
+    
+    function loadDraft() {
+        const draft = localStorage.getItem('auranest_code_draft');
+        if (draft) {
+            try {
+                const data = JSON.parse(draft);
+                const draftAge = Date.now() - data.timestamp;
+                const maxAge = 24 * 60 * 60 * 1000; // 24 hours
+                
+                if (draftAge < maxAge) {
+                    if (confirm('Found a saved draft. Would you like to load it?')) {
+                        titleInput.value = data.title || '';
+                        descriptionInput.value = data.description || '';
+                        codeInput.value = data.code || '';
+                        if (data.language) document.getElementById('codeLanguage').value = data.language;
+                        if (data.category) document.getElementById('codeCategory').value = data.category;
+                        if (data.tags) document.getElementById('codeTags').value = data.tags;
+                        
+                        // Update character counts
+                        titleCharCount.textContent = titleInput.value.length;
+                        descCharCount.textContent = descriptionInput.value.length;
+                        codeCharCount.textContent = codeInput.value.length;
+                    }
+                }
+            } catch (e) {
+                console.error('Error loading draft:', e);
+            }
+        }
+    }
+    
+    // Start auto-save and load draft
+    startAutoSave();
+    loadDraft();
+    
+    // Clean up on page unload
+    window.addEventListener('beforeunload', function() {
+        clearInterval(autoSaveTimer);
+    });
+});
+</script>
+
+<%- include('partials/footer') %> 

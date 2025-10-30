@@ -1,0 +1,113 @@
+<%- include('partials/header') %>
+
+<div class="row justify-content-center">
+  <div class="col-md-8">
+    <div class="card text-center">
+      <div class="card-body py-5">
+        <i class="fab fa-discord fa-4x text-primary mb-4"></i>
+        <h2 class="text-white mb-4">Discord Sunucusuna Katılın</h2>
+        
+        <div class="alert alert-warning mb-4">
+          <i class="fas fa-exclamation-triangle"></i>
+          <strong>Giriş yaptınız ancak Discord sunucumuzda bulunmuyorsunuz.</strong>
+        </div>
+        
+        <p class="text-white-50 mb-4">
+          Kodları görüntüleyebilmek ve paylaşabilmek için Discord sunucumuza katılmanız gerekiyor.
+          Bu sayede topluluğumuzun bir parçası olabilir ve diğer geliştiricilerle etkileşim kurabilirsiniz.
+        </p>
+        
+        <div class="row mb-4">
+          <div class="col-md-4">
+            <div class="text-center">
+              <i class="fas fa-code fa-3x text-success mb-3"></i>
+              <h5 class="text-white">Kod Paylaşımı</h5>
+              <p class="text-white-50">Kodlarınızı paylaşın ve diğerlerinden öğrenin</p>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="text-center">
+              <i class="fas fa-users fa-3x text-primary mb-3"></i>
+              <h5 class="text-white">Topluluk</h5>
+              <p class="text-white-50">Diğer geliştiricilerle etkileşim kurun</p>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="text-center">
+              <i class="fas fa-question-circle fa-3x text-warning mb-3"></i>
+              <h5 class="text-white">Yardım</h5>
+              <p class="text-white-50">Sorularınızı sorun ve yardım alın</p>
+            </div>
+          </div>
+        </div>
+        
+        <% if (typeof guildInvite !== 'undefined' && guildInvite) { %>
+          <a href="<%= guildInvite %>" class="btn btn-auranest btn-lg mb-3" target="_blank">
+            <i class="fab fa-discord"></i> Discord Sunucusuna Katıl
+          </a>
+          
+          <div class="mt-4">
+            <p class="text-white-50 mb-2">
+              <i class="fas fa-info-circle"></i> 
+              Sunucuya katıldıktan sonra sayfayı yenileyin.
+            </p>
+            <button onclick="location.reload()" class="btn btn-outline-light">
+              <i class="fas fa-sync-alt"></i> Sayfayı Yenile
+            </button>
+          </div>
+        <% } else { %>
+          <div class="alert alert-danger">
+            <i class="fas fa-exclamation-circle"></i>
+            Discord sunucu davet linki yapılandırılmamış. Lütfen yönetici ile iletişime geçin.
+          </div>
+        <% } %>
+        
+        <hr class="my-4">
+        
+        <div class="row">
+          <div class="col-md-6">
+            <h5 class="text-white mb-3">Sunucuya Katıldıktan Sonra:</h5>
+            <ul class="text-white-50 text-start">
+              <li>Kodları görüntüleyebilirsiniz</li>
+              <li>Kendi kodlarınızı paylaşabilirsiniz</li>
+              <li>Diğer üyelerle etkileşim kurabilirsiniz</li>
+              <li>Bot komutlarını kullanabilirsiniz</li>
+            </ul>
+          </div>
+          <div class="col-md-6">
+            <h5 class="text-white mb-3">Bot Komutları:</h5>
+            <ul class="text-white-50 text-start">
+              <li><code>!help</code> - Komutları gösterir</li>
+              <li><code>!codes</code> - Son kodları gösterir</li>
+              <li><code>!share</code> - Kod paylaşır</li>
+              <li><code>!search</code> - Kod arar</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Auto-refresh every 30 seconds to check if user joined
+setTimeout(() => {
+  console.log('🔄 Auto-refreshing to check server membership...');
+  location.reload();
+}, 30000);
+
+// Show refresh notification
+setTimeout(() => {
+  const notification = document.createElement('div');
+  notification.className = 'alert alert-info alert-dismissible fade show position-fixed';
+  notification.style.cssText = 'top: 20px; right: 20px; z-index: 9999; max-width: 300px;';
+  notification.innerHTML = `
+    <i class="fas fa-info-circle"></i>
+    <strong>Bilgi:</strong> Sunucuya katıldıysanız sayfa otomatik yenilenecek.
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  `;
+  document.body.appendChild(notification);
+}, 10000);
+</script>
+
+<%- include('partials/footer') %> 

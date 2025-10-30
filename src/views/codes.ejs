@@ -1,0 +1,321 @@
+<%- include('partials/header') %>
+
+<!-- Header Section -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body text-center">
+                <h1 class="text-white mb-3">
+                    <i class="fas fa-code text-primary"></i> Browse Codes
+                </h1>
+                <p class="text-white-50 mb-4">Discover amazing code snippets shared by our community</p>
+                
+                <!-- Search Bar -->
+                <div class="row justify-content-center">
+                    <div class="col-md-6">
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent border-end-0">
+                                <i class="fas fa-search text-white-50"></i>
+                            </span>
+                            <input type="text" id="searchInput" class="form-control border-start-0" 
+                                   placeholder="Search codes by title, description, language, or category...">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filters Section -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-md-3">
+                        <label for="languageFilter" class="form-label text-white">Language</label>
+                        <select id="languageFilter" class="form-select">
+                            <option value="">All Languages</option>
+                            <option value="javascript">JavaScript</option>
+                            <option value="python">Python</option>
+                            <option value="java">Java</option>
+                            <option value="cpp">C++</option>
+                            <option value="csharp">C#</option>
+                            <option value="php">PHP</option>
+                            <option value="ruby">Ruby</option>
+                            <option value="go">Go</option>
+                            <option value="rust">Rust</option>
+                            <option value="swift">Swift</option>
+                            <option value="kotlin">Kotlin</option>
+                            <option value="typescript">TypeScript</option>
+                            <option value="html">HTML</option>
+                            <option value="css">CSS</option>
+                            <option value="sql">SQL</option>
+                            <option value="bash">Bash</option>
+                            <option value="powershell">PowerShell</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label for="categoryFilter" class="form-label text-white">Category</label>
+                        <select id="categoryFilter" class="form-select">
+                            <option value="">All Categories</option>
+                            <option value="web-development">Web Development</option>
+                            <option value="mobile-development">Mobile Development</option>
+                            <option value="game-development">Game Development</option>
+                            <option value="data-science">Data Science</option>
+                            <option value="machine-learning">Machine Learning</option>
+                            <option value="cybersecurity">Cybersecurity</option>
+                            <option value="devops">DevOps</option>
+                            <option value="database">Database</option>
+                            <option value="api">API</option>
+                            <option value="testing">Testing</option>
+                            <option value="tools">Tools & Utilities</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label for="sortFilter" class="form-label text-white">Sort By</label>
+                        <select id="sortFilter" class="form-select">
+                            <option value="newest">Newest First</option>
+                            <option value="oldest">Oldest First</option>
+                            <option value="most-liked">Most Liked</option>
+                            <option value="most-viewed">Most Viewed</option>
+                            <option value="title">Title A-Z</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label text-white">&nbsp;</label>
+                        <button id="clearFilters" class="btn btn-outline-light w-100">
+                            <i class="fas fa-times"></i> Clear Filters
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Codes Grid -->
+<div class="row" id="codesContainer">
+    <% if (codes && codes.length > 0) { %>
+        <% codes.forEach(code => { %>
+            <div class="col-md-6 col-lg-4 mb-4 code-card" 
+                 data-language="<%= code.language %>" 
+                 data-category="<%= code.category %>"
+                 data-date="<%= code.createdAt %>"
+                 data-likes="<%= code.likes %>"
+                 data-views="<%= code.views %>"
+                 data-title="<%= code.title.toLowerCase() %>">
+                <div class="card h-100">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <span class="badge bg-primary"><%= code.language %></span>
+                        <small class="text-white-50">
+                            <i class="fas fa-calendar"></i> 
+                            <span class="date-format" data-date="<%= code.createdAt %>"></span>
+                        </small>
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title text-white code-title mb-2">
+                            <a href="/code/<%= code._id %>" class="text-decoration-none text-white">
+                                <%= code.title %>
+                            </a>
+                        </h5>
+                        <p class="card-text text-white-50 code-description mb-3">
+                            <%= code.description ? (code.description.length > 100 ? code.description.substring(0, 100) + '...' : code.description) : 'No description provided' %>
+                        </p>
+                        
+                        <!-- Code Preview -->
+                        <div class="code-preview mb-3">
+                            <pre class="mb-0"><code class="language-<%= code.language %>"><%= code.code.length > 200 ? code.code.substring(0, 200) + '...' : code.code %></code></pre>
+                        </div>
+                        
+                        <!-- Meta Information -->
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div class="d-flex align-items-center">
+                                <a href="/profile/<%= code.author %>" class="text-decoration-none d-flex align-items-center">
+                                    <img src="https://cdn.discordapp.com/avatars/<%= code.author %>/<%= code.authorAvatar %>.png" 
+                                         alt="<%= code.authorName %>" 
+                                         class="rounded-circle me-2" 
+                                         style="width: 24px; height: 24px;">
+                                    <small class="text-white-50"><%= code.authorName %></small>
+                                </a>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <span class="badge bg-secondary code-category"><%= code.category %></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-transparent border-top-0">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div class="d-flex gap-3">
+                                <small class="text-white-50">
+                                    <i class="fas fa-heart text-danger"></i> <%= code.likes %>
+                                </small>
+                                <small class="text-white-50">
+                                    <i class="fas fa-eye text-primary"></i> <%= code.views %>
+                                </small>
+                            </div>
+                            <a href="/code/<%= code._id %>" class="btn btn-auranest btn-sm">
+                                <i class="fas fa-external-link-alt"></i> View
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        <% }) %>
+    <% } else { %>
+        <div class="col-12">
+            <div class="card text-center">
+                <div class="card-body py-5">
+                    <i class="fas fa-code fa-4x text-muted mb-4"></i>
+                    <h3 class="text-white mb-3">No Codes Found</h3>
+                    <p class="text-white-50 mb-4">Be the first to share a code snippet!</p>
+                    <% if (typeof user !== 'undefined' && user) { %>
+                        <a href="/share" class="btn btn-auranest">
+                            <i class="fas fa-plus"></i> Share Code
+                        </a>
+                    <% } else { %>
+                        <a href="/login" class="btn btn-auranest">
+                            <i class="fab fa-discord"></i> Login to Share
+                        </a>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    <% } %>
+</div>
+
+<!-- Load More Button -->
+<% if (codes && codes.length >= 12) { %>
+    <div class="row mt-4">
+        <div class="col-12 text-center">
+            <button id="loadMoreBtn" class="btn btn-outline-auranest btn-lg">
+                <i class="fas fa-plus"></i> Load More Codes
+            </button>
+        </div>
+    </div>
+<% } %>
+
+<script>
+// Filter and search functionality
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('searchInput');
+    const languageFilter = document.getElementById('languageFilter');
+    const categoryFilter = document.getElementById('categoryFilter');
+    const sortFilter = document.getElementById('sortFilter');
+    const clearFiltersBtn = document.getElementById('clearFilters');
+    const codesContainer = document.getElementById('codesContainer');
+    
+    function filterCodes() {
+        const searchQuery = searchInput.value.toLowerCase();
+        const selectedLanguage = languageFilter.value.toLowerCase();
+        const selectedCategory = categoryFilter.value.toLowerCase();
+        const selectedSort = sortFilter.value;
+        
+        const codeCards = document.querySelectorAll('.code-card');
+        let visibleCount = 0;
+        
+        codeCards.forEach(card => {
+            const title = card.dataset.title;
+            const language = card.dataset.language.toLowerCase();
+            const category = card.dataset.category.toLowerCase();
+            
+            const matchesSearch = title.includes(searchQuery);
+            const matchesLanguage = !selectedLanguage || language === selectedLanguage;
+            const matchesCategory = !selectedCategory || category === selectedCategory;
+            
+            if (matchesSearch && matchesLanguage && matchesCategory) {
+                card.style.display = 'block';
+                visibleCount++;
+            } else {
+                card.style.display = 'none';
+            }
+        });
+        
+        // Show no results message if needed
+        if (visibleCount === 0) {
+            showNoResultsMessage();
+        } else {
+            hideNoResultsMessage();
+        }
+        
+        // Sort codes
+        sortCodes(selectedSort);
+    }
+    
+    function sortCodes(sortBy) {
+        const codeCards = Array.from(document.querySelectorAll('.code-card'));
+        
+        codeCards.sort((a, b) => {
+            switch(sortBy) {
+                case 'newest':
+                    return new Date(b.dataset.date) - new Date(a.dataset.date);
+                case 'oldest':
+                    return new Date(a.dataset.date) - new Date(b.dataset.date);
+                case 'most-liked':
+                    return parseInt(b.dataset.likes) - parseInt(a.dataset.likes);
+                case 'most-viewed':
+                    return parseInt(b.dataset.views) - parseInt(a.dataset.views);
+                case 'title':
+                    return a.dataset.title.localeCompare(b.dataset.title);
+                default:
+                    return 0;
+            }
+        });
+        
+        // Reorder DOM elements
+        codeCards.forEach(card => codesContainer.appendChild(card));
+    }
+    
+    function showNoResultsMessage() {
+        if (!document.getElementById('noResultsMessage')) {
+            const message = document.createElement('div');
+            message.id = 'noResultsMessage';
+            message.className = 'col-12';
+            message.innerHTML = `
+                <div class="card text-center">
+                    <div class="card-body py-5">
+                        <i class="fas fa-search fa-4x text-muted mb-4"></i>
+                        <h3 class="text-white mb-3">No Codes Found</h3>
+                        <p class="text-white-50 mb-4">Try adjusting your search criteria or filters.</p>
+                        <button onclick="clearAllFilters()" class="btn btn-auranest">
+                            <i class="fas fa-times"></i> Clear All Filters
+                        </button>
+                    </div>
+                </div>
+            `;
+            codesContainer.appendChild(message);
+        }
+    }
+    
+    function hideNoResultsMessage() {
+        const message = document.getElementById('noResultsMessage');
+        if (message) {
+            message.remove();
+        }
+    }
+    
+    function clearAllFilters() {
+        searchInput.value = '';
+        languageFilter.value = '';
+        categoryFilter.value = '';
+        sortFilter.value = 'newest';
+        filterCodes();
+    }
+    
+    // Event listeners
+    searchInput.addEventListener('input', filterCodes);
+    languageFilter.addEventListener('change', filterCodes);
+    categoryFilter.addEventListener('change', filterCodes);
+    sortFilter.addEventListener('change', filterCodes);
+    clearFiltersBtn.addEventListener('click', clearAllFilters);
+    
+    // Make clearAllFilters globally accessible
+    window.clearAllFilters = clearAllFilters;
+    
+    // Initialize filters
+    filterCodes();
+});
+</script>
+
+<%- include('partials/footer') %> 

@@ -1,0 +1,338 @@
+<%- include('partials/header') %>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <div>
+                    <h3 class="mb-0"><%= code.title %></h3>
+                    <p class="text-muted mb-0">
+                        <i class="fas fa-code"></i> <%= code.language %> • 
+                        <i class="fas fa-folder"></i> <%= code.category %>
+                    </p>
+                </div>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-outline-primary" onclick="copyCode()" title="Copy Code">
+                        <i class="fas fa-copy"></i> Copy
+                    </button>
+                    <button class="btn btn-outline-success" onclick="likeCode()" title="Like Code" id="likeBtn">
+                        <i class="fas fa-heart"></i> <span id="likeCount"><%= code.likes || 0 %></span>
+                    </button>
+                    <% if (typeof user !== 'undefined' && user && 
+                          (user.id === code.author || user.isAdmin || user.isOwner)) { %>
+                        <a href="/code/<%= code._id %>/edit" class="btn btn-outline-warning" title="Edit Code">
+                            <i class="fas fa-edit"></i> Edit
+                        </a>
+                    <% } %>
+                    <button class="btn btn-outline-danger" onclick="reportCode()" title="Report Code">
+                        <i class="fas fa-flag"></i> Report
+                    </button>
+                </div>
+            </div>
+            <div class="card-body">
+                <% if (code.description) { %>
+                    <div class="mb-4">
+                        <h5>Description</h5>
+                        <p class="text-muted"><%= code.description %></p>
+                    </div>
+                <% } %>
+                
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h5>Code</h5>
+                        <small class="text-muted">Click to copy</small>
+                    </div>
+                    <div class="code-block" id="codeBlock">
+                        <pre><code class="language-<%= code.language %>" id="codeContent"><%= code.code %></code></pre>
+                    </div>
+                </div>
+                
+                <% if (code.tags && code.tags.length > 0) { %>
+                    <div class="mb-3">
+                        <h6>Tags</h6>
+                        <div class="d-flex flex-wrap gap-2">
+                            <% code.tags.forEach(tag => { %>
+                                <span class="badge bg-secondary"><%= tag %></span>
+                            <% }); %>
+                        </div>
+                    </div>
+                <% } %>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-user"></i> Author
+                </h5>
+            </div>
+            <div class="card-body text-center">
+                <a href="/profile/<%= code.author %>" class="text-decoration-none">
+                    <img src="https://cdn.discordapp.com/avatars/<%= code.author %>/<%= code.authorAvatar %>.png" 
+                         class="rounded-circle mb-3" style="width: 80px; height: 80px;">
+                    <h6 class="text-white"><%= code.authorName %></h6>
+                    <p class="text-muted">Discord ID: <code><%= code.author %></code></p>
+                    
+                    <!-- Contributor Badge -->
+                    <% if (typeof authorContributor !== 'undefined' && authorContributor) { %>
+                        <div class="mt-2">
+                            <span class="badge bg-info">
+                                <i class="fas fa-star"></i> <%= authorContributor.role %>
+                            </span>
+                        </div>
+                    <% } %>
+                </a>
+            </div>
+        </div>
+        
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-chart-bar"></i> Statistics
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-6">
+                        <h4 class="text-primary"><%= code.views || 0 %></h4>
+                        <small class="text-muted">Views</small>
+                    </div>
+                    <div class="col-6">
+                        <h4 class="text-danger"><%= code.likes || 0 %></h4>
+                        <small class="text-muted">Likes</small>
+                    </div>
+                </div>
+                <hr>
+                <div class="text-center">
+                    <small class="text-muted">
+                        Created: <%= new Date(code.createdAt).toLocaleDateString() %>
+                    </small>
+                    <% if (code.updatedAt && code.updatedAt !== code.createdAt) { %>
+                        <br><small class="text-muted">
+                            Updated: <%= new Date(code.updatedAt).toLocaleDateString() %>
+                        </small>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-share"></i> Share
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <button class="btn btn-outline-primary" onclick="shareCode()">
+                        <i class="fab fa-discord"></i> Share on Discord
+                    </button>
+                    <button class="btn btn-outline-secondary" onclick="copyLink()">
+                        <i class="fas fa-link"></i> Copy Link
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Report Modal -->
+<div class="modal fade" id="reportModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content bg-dark">
+            <div class="modal-header border-secondary">
+                <h5 class="modal-title text-white">
+                    <i class="fas fa-flag"></i> Report Code
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label for="reportReason" class="form-label">Report Reason</label>
+                    <select class="form-select" id="reportReason" required>
+                        <option value="">Select a reason</option>
+                        <option value="Inappropriate content">Inappropriate content</option>
+                        <option value="Spam">Spam</option>
+                        <option value="Malicious code">Malicious code</option>
+                        <option value="Copyright violation">Copyright violation</option>
+                        <option value="Broken code">Broken code</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label for="reportDetails" class="form-label">Additional Details (Optional)</label>
+                    <textarea class="form-control" id="reportDetails" rows="3" 
+                              placeholder="Please provide additional details about the issue..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer border-secondary">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger" onclick="submitReport()">
+                    <i class="fas fa-flag"></i> Submit Report
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Copy code function
+function copyCode() {
+    const codeContent = document.getElementById('codeContent').textContent;
+    
+    // Create a temporary textarea to copy text
+    const textarea = document.createElement('textarea');
+    textarea.value = codeContent;
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+    
+    try {
+        document.execCommand('copy');
+        
+        // Show success message
+        const button = event.target.closest('button');
+        const originalText = button.innerHTML;
+        button.innerHTML = '<i class="fas fa-check"></i> Kopyalandı!';
+        button.classList.remove('btn-outline-primary');
+        button.classList.add('btn-success');
+        
+        setTimeout(() => {
+            button.innerHTML = originalText;
+            button.classList.remove('btn-success');
+            button.classList.add('btn-outline-primary');
+        }, 2000);
+    } catch (err) {
+        console.error('Failed to copy: ', err);
+        alert('Kod kopyalanamadı');
+    } finally {
+        document.body.removeChild(textarea);
+    }
+}
+
+// Like code function
+function likeCode() {
+    const likeBtn = document.getElementById('likeBtn');
+    const likeCount = document.getElementById('likeCount');
+    
+    // Disable button during request
+    likeBtn.disabled = true;
+    
+    fetch(`/code/<%= code._id %>/like`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            likeCount.textContent = data.likes;
+            
+            // Update button appearance
+            if (data.isLiked) {
+                likeBtn.classList.remove('btn-outline-success');
+                likeBtn.classList.add('btn-success');
+                likeBtn.innerHTML = '<i class="fas fa-heart"></i> <span id="likeCount">' + data.likes + '</span>';
+            } else {
+                likeBtn.classList.remove('btn-success');
+                likeBtn.classList.add('btn-outline-success');
+                likeBtn.innerHTML = '<i class="fas fa-heart"></i> <span id="likeCount">' + data.likes + '</span>';
+            }
+        } else {
+            alert('Beğeni hatası: ' + data.error);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Beğeni işlemi başarısız');
+    })
+    .finally(() => {
+        likeBtn.disabled = false;
+    });
+}
+
+// Report code function
+function reportCode() {
+    const reportModal = new bootstrap.Modal(document.getElementById('reportModal'));
+    reportModal.show();
+}
+
+// Submit report function
+function submitReport() {
+    const reason = document.getElementById('reportReason').value;
+    const details = document.getElementById('reportDetails').value;
+    
+    if (!reason) {
+        alert('Please select a report reason');
+        return;
+    }
+    
+    const reportData = {
+        reason: reason + (details ? ` - ${details}` : '')
+    };
+    
+    fetch(`/code/<%= code._id %>/report`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(reportData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('Code reported successfully!');
+            bootstrap.Modal.getInstance(document.getElementById('reportModal')).hide();
+        } else {
+            alert('Error reporting code: ' + data.error);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Error reporting code');
+    });
+}
+
+// Share code function
+function shareCode() {
+    const url = window.location.href;
+    const title = '<%= code.title %>';
+    const text = 'Check out this code: ' + title;
+    
+    if (navigator.share) {
+        navigator.share({
+            title: title,
+            text: text,
+            url: url
+        });
+    } else {
+        // Fallback for browsers that don't support Web Share API
+        const shareUrl = `https://discord.com/channels/@me?content=${encodeURIComponent(text + ' ' + url)}`;
+        window.open(shareUrl, '_blank');
+    }
+}
+
+// Copy link function
+function copyLink() {
+    const url = window.location.href;
+    navigator.clipboard.writeText(url).then(() => {
+        alert('Link copied to clipboard!');
+    }).catch(err => {
+        console.error('Failed to copy link: ', err);
+        alert('Failed to copy link');
+    });
+}
+
+// Initialize Prism.js for syntax highlighting
+document.addEventListener('DOMContentLoaded', function() {
+    if (typeof Prism !== 'undefined') {
+        Prism.highlightAll();
+    }
+});
+</script>
+
+<%- include('partials/footer') %> 

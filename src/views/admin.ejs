@@ -1,0 +1,350 @@
+<%- include('partials/header') %>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h3 class="mb-0">
+                    <i class="fas fa-cog"></i> Admin Panel
+                </h3>
+                <p class="text-muted mb-0">Manage codes, users, and server settings</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-code fa-3x text-primary mb-3"></i>
+                <h4 class="text-white"><%= codes.length %></h4>
+                <p class="text-muted">Total Codes</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-users fa-3x text-success mb-3"></i>
+                <h4 class="text-white"><%= users.length %></h4>
+                <p class="text-muted">Total Users</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-eye fa-3x text-warning mb-3"></i>
+                <h4 class="text-white"><%= codes.reduce((sum, code) => sum + (code.views || 0), 0) %></h4>
+                <p class="text-muted">Total Views</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-heart fa-3x text-danger mb-3"></i>
+                <h4 class="text-white"><%= codes.reduce((sum, code) => sum + (code.likes || 0), 0) %></h4>
+                <p class="text-muted">Total Likes</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tabs -->
+<ul class="nav nav-tabs mb-4" id="adminTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="codes-tab" data-bs-toggle="tab" data-bs-target="#codes" type="button" role="tab">
+            <i class="fas fa-code"></i> Codes
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="users-tab" data-bs-toggle="tab" data-bs-target="#users" type="button" role="tab">
+            <i class="fas fa-users"></i> Users
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="settings-tab" data-bs-toggle="tab" data-bs-target="#settings" type="button" role="tab">
+            <i class="fas fa-cog"></i> Settings
+        </button>
+    </li>
+</ul>
+
+<!-- Tab Content -->
+<div class="tab-content" id="adminTabsContent">
+    <!-- Codes Tab -->
+    <div class="tab-pane fade show active" id="codes" role="tabpanel">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Manage Codes</h5>
+                <div class="input-group" style="max-width: 300px;">
+                    <input type="text" class="form-control" id="codeSearch" placeholder="Search codes...">
+                    <button class="btn btn-outline-secondary" type="button">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover">
+                        <thead>
+                            <tr>
+                                <th>Title</th>
+                                <th>Author</th>
+                                <th>Language</th>
+                                <th>Views</th>
+                                <th>Likes</th>
+                                <th>Created</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% codes.forEach(code => { %>
+                            <tr>
+                                <td>
+                                    <strong><%= code.title %></strong>
+                                    <% if (code.description) { %>
+                                        <br><small class="text-muted"><%= code.description.substring(0, 50) %>...</small>
+                                    <% } %>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <img src="https://cdn.discordapp.com/avatars/<%= code.author %>/<%= code.authorAvatar %>.png" 
+                                             class="rounded-circle me-2" style="width: 24px; height: 24px;">
+                                        <%= code.authorName %>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge bg-primary"><%= code.language %></span>
+                                </td>
+                                <td><%= code.views || 0 %></td>
+                                <td><%= code.likes || 0 %></td>
+                                <td><%= new Date(code.createdAt).toLocaleDateString() %></td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a href="/code/<%= code._id %>" class="btn btn-outline-primary" title="View">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a href="/code/<%= code._id %>/edit" class="btn btn-outline-warning" title="Edit">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <button class="btn btn-outline-danger" onclick="deleteCode('<%= code._id %>')" title="Delete">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <% }); %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Users Tab -->
+    <div class="tab-pane fade" id="users" role="tabpanel">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Manage Users</h5>
+                <div class="input-group" style="max-width: 300px;">
+                    <input type="text" class="form-control" id="userSearch" placeholder="Search users...">
+                    <button class="btn btn-outline-secondary" type="button">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover">
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Discord ID</th>
+                                <th>Codes Shared</th>
+                                <th>Total Views</th>
+                                <th>Total Likes</th>
+                                <th>Joined</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% users.forEach(user => { %>
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <img src="https://cdn.discordapp.com/avatars/<%= user.discordId %>/<%= user.avatar %>.png" 
+                                             class="rounded-circle me-2" style="width: 32px; height: 32px;">
+                                        <div>
+                                            <strong><%= user.username %></strong>
+                                            <% if (user.discriminator && user.discriminator !== '0') { %>
+                                                <br><small class="text-muted">#<%= user.discriminator %></small>
+                                            <% } %>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td><code><%= user.discordId %></code></td>
+                                <td><%= user.codesShared || 0 %></td>
+                                <td><%= user.totalViews || 0 %></td>
+                                <td><%= user.totalLikes || 0 %></td>
+                                <td><%= new Date(user.createdAt).toLocaleDateString() %></td>
+                                <td>
+                                    <% if (user.isActive) { %>
+                                        <span class="badge bg-success">Active</span>
+                                    <% } else { %>
+                                        <span class="badge bg-secondary">Inactive</span>
+                                    <% } %>
+                                </td>
+                            </tr>
+                            <% }); %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Tab -->
+    <div class="tab-pane fade" id="settings" role="tabpanel">
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Server Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label">Server Name</label>
+                            <input type="text" class="form-control" value="A U R A N E S T #BETA" readonly>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Server ID</label>
+                            <input type="text" class="form-control" value="<%= process.env.GUILD_ID %>" readonly>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Bot Status</label>
+                            <div class="d-flex align-items-center">
+                                <div class="pulse-loading me-2"></div>
+                                <span class="text-success">Online</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Quick Actions</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-grid gap-2">
+                            <button class="btn btn-outline-primary" onclick="refreshStats()">
+                                <i class="fas fa-sync-alt"></i> Refresh Statistics
+                            </button>
+                            <button class="btn btn-outline-warning" onclick="exportData()">
+                                <i class="fas fa-download"></i> Export Data
+                            </button>
+                            <button class="btn btn-outline-info" onclick="clearCache()">
+                                <i class="fas fa-broom"></i> Clear Cache
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Search functionality
+document.getElementById('codeSearch').addEventListener('input', function() {
+    const searchTerm = this.value.toLowerCase();
+    const rows = document.querySelectorAll('#codes tbody tr');
+    
+    rows.forEach(row => {
+        const title = row.querySelector('td:first-child').textContent.toLowerCase();
+        const author = row.querySelector('td:nth-child(2)').textContent.toLowerCase();
+        const language = row.querySelector('td:nth-child(3)').textContent.toLowerCase();
+        
+        if (title.includes(searchTerm) || author.includes(searchTerm) || language.includes(searchTerm)) {
+            row.style.display = '';
+        } else {
+            row.style.display = 'none';
+        }
+    });
+});
+
+document.getElementById('userSearch').addEventListener('input', function() {
+    const searchTerm = this.value.toLowerCase();
+    const rows = document.querySelectorAll('#users tbody tr');
+    
+    rows.forEach(row => {
+        const username = row.querySelector('td:first-child').textContent.toLowerCase();
+        const discordId = row.querySelector('td:nth-child(2)').textContent.toLowerCase();
+        
+        if (username.includes(searchTerm) || discordId.includes(searchTerm)) {
+            row.style.display = '';
+        } else {
+            row.style.display = 'none';
+        }
+    });
+});
+
+// Delete code function
+function deleteCode(codeId) {
+    if (confirm('Are you sure you want to delete this code?')) {
+        fetch(`/admin/code/${codeId}`, {
+            method: 'DELETE',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Error deleting code: ' + data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error deleting code');
+        });
+    }
+}
+
+// Quick action functions
+function refreshStats() {
+    location.reload();
+}
+
+function exportData() {
+    alert('Export functionality coming soon!');
+}
+
+function clearCache() {
+    if (confirm('Are you sure you want to clear the cache?')) {
+        fetch('/admin/clear-cache', {
+            method: 'POST'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Cache cleared successfully!');
+                location.reload();
+            } else {
+                alert('Error clearing cache: ' + data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error clearing cache');
+        });
+    }
+}
+</script>
+
+<%- include('partials/footer') %> 

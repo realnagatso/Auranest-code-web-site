@@ -1,0 +1,52 @@
+<%- include('partials/header') %>
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card text-center">
+            <div class="card-body py-5">
+                <i class="fab fa-discord fa-4x text-primary mb-4"></i>
+                <h1 class="text-white mb-3">Join Our Discord Community</h1>
+                <p class="text-white-50 mb-4">
+                    Connect with fellow developers, share your code, and get help from the AuraNest community.
+                </p>
+                
+                <% if (typeof guildInvite !== 'undefined' && guildInvite) { %>
+                    <a href="<%= guildInvite %>" class="btn btn-auranest btn-lg mb-4" target="_blank">
+                        <i class="fab fa-discord"></i> Join Discord Server
+                    </a>
+                <% } else { %>
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        Discord invite link not configured. Please contact an administrator.
+                    </div>
+                <% } %>
+                
+                <div class="row mt-5">
+                    <div class="col-md-4">
+                        <div class="text-center">
+                            <i class="fas fa-users fa-3x text-success mb-3"></i>
+                            <h4 class="text-white">Active Community</h4>
+                            <p class="text-white-50">Join thousands of developers sharing knowledge</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="text-center">
+                            <i class="fas fa-code fa-3x text-primary mb-3"></i>
+                            <h4 class="text-white">Code Sharing</h4>
+                            <p class="text-white-50">Share and discover amazing code snippets</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="text-center">
+                            <i class="fas fa-question-circle fa-3x text-warning mb-3"></i>
+                            <h4 class="text-white">Get Help</h4>
+                            <p class="text-white-50">Ask questions and get help from experts</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('partials/footer') %> 

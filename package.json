@@ -1,0 +1,41 @@
+{
+  "name": "auranest-discord-code-share",
+  "version": "1.0.0",
+  "description": "AuraNest Discord Code Sharing Website and Bot",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "nodemon app.js",
+    "bot": "node bot.js",
+    "website": "node app.js",
+    "setup": "node -e \"console.log('Please configure your .env file first!')\""
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "ejs": "^3.1.9",
+    "discord.js": "^14.14.1",
+    "body-parser": "^1.20.2",
+    "cookie-parser": "^1.4.6",
+    "path": "^0.12.7",
+    "passport": "^0.7.0",
+    "passport-discord": "^0.1.4",
+    "express-session": "^1.17.3",
+    "mongoose": "^8.0.3",
+    "moment": "^2.29.4",
+    "dotenv": "^16.3.1",
+    "connect-mongo": "^5.1.0"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "eslint": "^8.55.0",
+    "nodemon": "^3.0.2"
+  },
+  "keywords": [
+    "discord",
+    "bot",
+    "code-sharing",
+    "auranest",
+    "website"
+  ],
+  "author": "AuraNest Team"
+} 
